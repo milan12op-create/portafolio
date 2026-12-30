@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milan González Carrillo | Portafolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1026;--card:#181b3a;--ink:#dfe2f7;--lila:#b7a8ee;--luz:#f3e3b5}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:1rem/1.7 'Quicksand',system-ui,sans-serif;background:var(--bg) radial-gradient(ellipse at 80% 0,#35295f 0,transparent 55rem);min-height:100vh}
+#cielo{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;line-height:1.15;margin:0 0 .6rem}
+h1{font-size:clamp(2.8rem,8vw,5rem)}
+h2{font-size:2.3rem;color:var(--lila)}
+h3{font-size:1.6rem}
+a{color:var(--lila)}
+.wrap{max-width:60rem;margin:auto;padding:0 1.2rem}
+nav{display:flex;gap:1.2rem;flex-wrap:wrap;padding-top:1.2rem}
+section,header{padding:4rem 0 0}
+article{background:#181b3acc;border:1px solid #b7a8ee33;border-radius:18px;padding:1.4rem;margin-top:1.5rem}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:.8rem;border-radius:10px}
+.track figure{flex:0 0 100%;margin:0;scroll-snap-align:start;aspect-ratio:16/9;background:#0a0c1e;display:grid;place-items:center}
+.track img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.car{position:relative}
+.car button{position:absolute;top:0;bottom:0;width:13%;min-width:44px;border:0;color:#fff;font-size:2.2rem;cursor:pointer;opacity:.85;text-shadow:0 0 8px #000}
+.car .ant{left:0;border-radius:10px 0 0 10px;background:linear-gradient(90deg,#0a0c1ed9,transparent)}
+.car .sig{right:0;border-radius:0 10px 10px 0;background:linear-gradient(270deg,#0a0c1ed9,transparent)}
+.car button:hover,.car button:focus-visible{opacity:1}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:.8rem}
+dialog{border:1px solid var(--lila);border-radius:12px;padding:.5rem;background:var(--card);max-width:95vw}
+dialog img{display:block;max-width:100%;max-height:85vh}
+dialog::backdrop{background:#05061299}
+footer{padding:4rem 0 2rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="#sobre">Sobre mí</a><a href="#proyectos">Proyectos</a><a href="#contacto">Contacto</a></nav>
+<header>
+  <h1>Milan González Carrillo</h1>
+  <p>Estudiante de Ingeniería en Tecnologías de la Información e Innovación Digital, Universidad Politécnica del Valle de Toluca.</p>
+</header>
+<section id="sobre">
+  <h2>Sobre mí</h2>
+  <p>Escribe aquí 2 o 3 líneas sobre lo que te gusta hacer y lo que buscas.</p>
+  <p><strong>Habilidades:</strong> agrega aquí las tuyas.</p>
+</section>
+<section id="proyectos"><h2>Proyectos</h2><div id="lista"></div></section>
+<footer id="contacto">
+  <h2>Contacto</h2>
+  <p><a href="mailto:tucorreo@ejemplo.com">tucorreo@ejemplo.com</a></p>
+</footer>
+</div>
+<dialog id="zoom"><img alt="Captura ampliada"></dialog>
+<script>
+// EDITA AQUÍ: pon tus capturas en la carpeta img/ y escribe sus nombres
+const proyectos = [
+  {nombre:"Dashboard web", texto:"Describe qué hace y qué hiciste tú.",
+   fotos:["img/dash1.png","img/dash2.png","img/dash3.png"]},
+  {nombre:"Plan de pruebas de VecinApp", texto:"Trabajo en equipo de dos. Describe tu parte.",
+   fotos:["img/vecin1.png","img/vecin2.png","img/vecin3.png"]},
+  {nombre:"Centinela", texto:"Describe qué hace y qué hiciste tú.",
+   fotos:["img/centinela1.png","img/centinela2.png","img/centinela3.png"]},
+  {nombre:"Nuevo proyecto", texto:"Edita este texto después.",
+   fotos:["img/nuevo1.png","img/nuevo2.png","img/nuevo3.png"]}
+];
+const zoom = document.getElementById("zoom");
+zoom.onclick = () => zoom.close();
+for (const p of proyectos) {
+  const a = document.createElement("article");
+  a.innerHTML = `<h3>${p.nombre}</h3><p>${p.texto}</p><div class="car"><div class="track"></div>
+    <button class="ant" aria-label="Anterior">‹</button><button class="sig" aria-label="Siguiente">›</button></div>
+    <div class="ctrl"><span></span></div>`;
+  const track = a.querySelector(".track"), num = a.querySelector("span");
+  p.fotos.forEach((src, i) => {
+    const f = document.createElement("figure"), img = new Image();
+    img.alt = `${p.nombre}, captura ${i+1}`;
+    img.onerror = () => f.textContent = "Falta " + src;
+    img.onclick = () => { zoom.firstElementChild.src = src; zoom.showModal(); };
+    img.src = src;
+    f.append(img); track.append(f);
+  });
+  const actual = () => Math.round(track.scrollLeft / (track.clientWidth + 12));
+  const pintar = () => num.textContent = `${actual()+1} / ${p.fotos.length}`;
+  const ir = d => {
+    const n = (actual() + d + p.fotos.length) % p.fotos.length;
+    track.scrollTo({left: n * (track.clientWidth + 12), behavior:"smooth"});
+  };
+  const [ant, sig] = a.querySelectorAll("button");
+  ant.onclick = () => ir(-1); sig.onclick = () => ir(1);
+  track.onscroll = pintar; pintar();
+  document.getElementById("lista").append(a);
+}
+</script>
+<canvas id="cielo" aria-hidden="true"></canvas>
+<script>
+(() => {
+  const c = document.getElementById("cielo"), x = c.getContext("2d");
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let w, h, mx = 0, my = 0;
+  // z = profundidad: las cercanas son más grandes y se mueven más
+  const pts = Array.from({length: 110}, () => ({x: Math.random(), y: Math.random(), z: Math.random()*.9+.1}));
+  const medir = () => { w = c.width = innerWidth; h = c.height = innerHeight; if (quieto) pintar(0); };
+  const mod = (v, m) => ((v % m) + m) % m;
+  function pintar(t) {
+    x.clearRect(0, 0, w, h);
+    for (const p of pts) {
+      const s = quieto ? 0 : scrollY;
+      const px = mod(p.x*w + mx*p.z*30, w);
+      const py = mod(p.y*h - t*.012*p.z - s*p.z*.35 + my*p.z*30, h);
+      x.globalAlpha = .25 + p.z*.6;
+      x.fillStyle = p.z > .75 ? "#f3e3b5" : "#cfd6ff";
+      x.beginPath(); x.arc(px, py, p.z*2.2, 0, 7); x.fill();
+    }
+    if (!quieto) requestAnimationFrame(pintar);
+  }
+  addEventListener("resize", medir);
+  addEventListener("pointermove", e => { mx = e.clientX/w - .5; my = e.clientY/h - .5; });
+  medir();
+  if (!quieto) requestAnimationFrame(pintar);
+})();
+</script>
+</body>
+</html>
